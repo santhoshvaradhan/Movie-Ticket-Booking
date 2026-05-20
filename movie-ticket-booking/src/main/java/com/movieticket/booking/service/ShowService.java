@@ -85,10 +85,12 @@ public class ShowService {
         seatRepository.saveAll(seats);
     }
 
+    @Transactional(readOnly = true)
     public ShowResponse getShowById(Long id) {
         return toResponse(findById(id));
     }
 
+    @Transactional(readOnly = true)
     public List<ShowResponse> getShowsByMovie(Long movieId, LocalDate date) {
         List<Show> shows = date != null
                 ? showRepository.findByMovieIdAndShowDateAndStatus(movieId, date, ShowStatus.ACTIVE)
@@ -96,11 +98,13 @@ public class ShowService {
         return shows.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ShowResponse> getShowsByDate(LocalDate date) {
         return showRepository.findByShowDateAndStatus(date, ShowStatus.ACTIVE)
                 .stream().map(this::toResponse).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ShowResponse> getAllShows() {
         return showRepository.findAll().stream().map(this::toResponse).collect(Collectors.toList());
     }

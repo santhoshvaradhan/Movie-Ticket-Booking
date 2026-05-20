@@ -7,6 +7,7 @@ import com.movieticket.booking.exception.ResourceNotFoundException;
 import com.movieticket.booking.repository.SeatRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,11 +18,13 @@ public class SeatService {
 
     private final SeatRepository seatRepository;
 
+    @Transactional(readOnly = true)
     public List<SeatResponse> getSeatsByShow(Long showId) {
         return seatRepository.findByShowId(showId)
                 .stream().map(this::toResponse).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<SeatResponse> getAvailableSeatsByShow(Long showId) {
         return seatRepository.findByShowIdAndStatus(showId, SeatStatus.AVAILABLE)
                 .stream().map(this::toResponse).collect(Collectors.toList());

@@ -80,6 +80,7 @@ public class BookingService {
         return toResponse(booking, seats);
     }
 
+    @Transactional(readOnly = true)
     public List<BookingResponse> getMyBookings() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
@@ -121,6 +122,7 @@ public class BookingService {
         return toResponse(booking, seats);
     }
 
+    @Transactional(readOnly = true)
     public List<BookingResponse> getAllBookings() {
         return bookingRepository.findAll()
                 .stream().map(b -> toResponse(b, null)).collect(Collectors.toList());
