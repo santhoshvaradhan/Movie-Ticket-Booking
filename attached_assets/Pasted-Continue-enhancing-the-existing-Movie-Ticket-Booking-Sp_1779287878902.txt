@@ -1,0 +1,141 @@
+Continue enhancing the existing Movie Ticket Booking Spring Boot application. Do NOT recreate the project from scratch. Extend and improve the already generated backend and frontend modules.
+
+Requirements:
+
+Authentication APIs:
+- POST /api/auth/register
+- POST /api/auth/login
+
+Movie APIs:
+- GET /api/movies
+- GET /api/movies/{id}
+- POST /api/movies
+- PUT /api/movies/{id}
+- DELETE /api/movies/{id}
+
+Booking APIs:
+- POST /api/bookings
+- GET /api/bookings/my-bookings
+- DELETE /api/bookings/{id}
+
+Admin APIs:
+- GET /api/admin/dashboard
+- GET /api/admin/users
+
+Payment Module:
+Keep payment system as DEMO/DUMMY only.
+No real payment gateway integration required.
+
+Payment Requirements:
+- Dummy payment page
+- Fake card details form UI
+- Payment success/failure simulation
+- Generate fake transaction ID
+- Payment status:
+  - SUCCESS
+  - FAILED
+  - REFUNDED
+- Store payment history in database
+
+Booking Notification System:
+Use SMTP email notifications.
+
+Trigger emails for:
+1. Booking confirmation
+2. Payment success
+3. Booking cancellation
+4. Refund initiated notification
+5. Refund completed notification
+
+Email Content:
+- User name
+- Movie name
+- Theater name
+- Show timing
+- Seat numbers
+- Booking ID
+- Payment status
+- Refund status if cancelled
+
+Admin Features:
+Admin should be able to:
+
+1. View all bookings list-wise
+2. View detailed booking information one-by-one
+3. Search bookings by:
+   - User
+   - Movie
+   - Date
+   - Booking ID
+4. View payment status
+5. View cancelled bookings
+6. View refund status
+7. View booking analytics
+
+Create APIs:
+- GET /api/admin/bookings
+- GET /api/admin/bookings/{id}
+- GET /api/admin/payments
+- GET /api/admin/refunds
+
+Frontend Enhancements:
+Create/Improve:
+- Booking history page
+- Booking details page
+- Payment status page
+- Refund status page
+- Admin booking management page
+- Admin payment dashboard
+- Admin refund dashboard
+
+UI Requirements:
+- Bootstrap 5 responsive UI
+- Booking tables
+- Status badges
+- Payment success/failure modals
+- Toast notifications
+- Dark theme consistency
+
+Booking Flow:
+1. User selects seats
+2. User makes demo payment
+3. Booking saved
+4. Confirmation email sent
+5. Ticket generated
+6. Booking visible in admin dashboard
+
+Cancellation Flow:
+1. User cancels booking
+2. Booking marked cancelled
+3. Payment status updated to REFUNDED
+4. Refund email notification sent
+5. Admin dashboard updated
+
+Database Enhancements:
+Add tables/entities if missing:
+- Payments
+- Refunds
+- Notifications
+
+Ensure:
+- Proper entity relationships
+- Cascade handling
+- DTO mapping
+- Validation
+
+Backend Improvements:
+- Proper service layer logic
+- Exception handling
+- API response consistency
+- Transaction management
+
+Testing:
+Add/update JUnit 5 tests for:
+- Booking flow
+- Payment simulation
+- Cancellation flow
+- Notification sending
+- Admin booking APIs
+
+Final Goal:
+Enhance the existing half-built application into a fully functional demo-ready Movie Ticket Booking System with admin booking management, dummy payments, refund workflow, and email notifications.

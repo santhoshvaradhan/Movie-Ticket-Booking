@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top shadow">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/index.html"><i class="bi bi-camera-reels-fill text-danger me-2"></i>CineBook</a>
             <div class="d-flex align-items-center gap-2" id="authButtons">
@@ -24,24 +24,35 @@
         </div>
     </nav>
 
-    <div id="movieDetailContainer" style="padding-top: 70px;">
-        <div class="text-center py-5"><div class="spinner-border text-danger" style="width:3rem;height:3rem;"></div></div>
+    <div id="movieDetailContainer" style="padding-top: 70px; background-color: #0a0a0a; min-height: 60vh;">
+        <div class="text-center py-5">
+            <div class="spinner-border text-danger" style="width:3rem;height:3rem;"></div>
+        </div>
     </div>
 
-    <section class="py-5 bg-dark" id="showsSection" style="display:none;">
+    <section class="py-5" style="background:#0f0f0f;" id="showsSection" style="display:none;">
         <div class="container">
-            <h3 class="text-white mb-4"><i class="bi bi-calendar3 text-danger me-2"></i>Available Shows</h3>
-            <div class="mb-3">
-                <input type="date" class="form-control" id="showDate" style="max-width:200px">
+            <h3 class="text-white fw-bold mb-4">
+                <i class="bi bi-calendar3 text-danger me-2"></i>Available Shows
+            </h3>
+            <div class="mb-4">
+                <label class="form-label">Select Date</label>
+                <input type="date" class="form-control" id="showDate" style="max-width:220px;">
             </div>
             <div id="showsContainer">
-                <p class="text-muted">Select a date to see shows</p>
+                <div class="text-center py-3">
+                    <i class="bi bi-calendar-event text-muted fs-2 d-block mb-2"></i>
+                    <span class="text-muted">Select a date to see available shows</span>
+                </div>
             </div>
         </div>
     </section>
 
     <div class="toast-container position-fixed top-0 end-0 p-3">
-        <div id="toast" class="toast"><div class="toast-header bg-danger text-white"><strong class="me-auto">CineBook</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button></div><div class="toast-body bg-dark text-white" id="toastMessage"></div></div>
+        <div id="toast" class="toast">
+            <div class="toast-header bg-danger text-white"><strong class="me-auto">CineBook</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button></div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -49,44 +60,51 @@
     <script>
         const params = new URLSearchParams(window.location.search);
         const movieId = params.get('id');
-
         if (!movieId) window.location.href = '/pages/movies.html';
 
         async function loadMovieDetail() {
             try {
                 const res = await fetch(`/api/movies/${movieId}`);
                 const movie = await res.json();
-
                 const container = document.getElementById('movieDetailContainer');
+
                 container.innerHTML = `
-                    <div style="background:linear-gradient(to bottom, #1a0a0a, #0a0a0a); padding: 40px 0;">
+                    <div style="background:linear-gradient(to bottom, #1a0a0a, #0a0a0a); padding: 50px 0 40px 0;">
                         <div class="container">
+                            <nav aria-label="breadcrumb" class="mb-4">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="/pages/movies.html" class="text-danger text-decoration-none">Movies</a></li>
+                                    <li class="breadcrumb-item active">${movie.title}</li>
+                                </ol>
+                            </nav>
                             <div class="row g-5 align-items-start">
                                 <div class="col-md-3">
                                     <img src="${movie.posterUrl || 'https://via.placeholder.com/300x450/1a1a1a/dc3545?text=No+Poster'}"
                                          class="img-fluid rounded shadow" alt="${movie.title}"
-                                         onerror="this.src='https://via.placeholder.com/300x450/1a1a1a/dc3545?text=No+Poster'">
+                                         onerror="this.src='https://via.placeholder.com/300x450/1a1a1a/dc3545?text=No+Poster'"
+                                         style="border:2px solid #2e2e2e;">
                                 </div>
                                 <div class="col-md-9">
-                                    <nav aria-label="breadcrumb" class="mb-3">
-                                        <ol class="breadcrumb">
-                                            <li class="breadcrumb-item"><a href="/pages/movies.html" class="text-danger">Movies</a></li>
-                                            <li class="breadcrumb-item active text-muted">${movie.title}</li>
-                                        </ol>
-                                    </nav>
-                                    <h1 class="text-white fw-bold">${movie.title}</h1>
-                                    <div class="d-flex gap-3 flex-wrap my-3">
-                                        ${movie.rating ? `<span class="rating-badge fs-6"><i class="bi bi-star-fill"></i> ${movie.rating}/10</span>` : ''}
-                                        ${movie.genre ? `<span class="badge bg-secondary fs-6">${movie.genre}</span>` : ''}
-                                        ${movie.language ? `<span class="badge bg-secondary fs-6">${movie.language}</span>` : ''}
-                                        ${movie.duration ? `<span class="text-muted"><i class="bi bi-clock me-1"></i>${movie.duration} min</span>` : ''}
+                                    <h1 class="text-white fw-bold mb-3">${movie.title}</h1>
+                                    <div class="d-flex gap-3 flex-wrap mb-4">
+                                        ${movie.rating ? `<span class="rating-badge fs-6"><i class="bi bi-star-fill me-1"></i>${movie.rating}/10</span>` : ''}
+                                        ${movie.genre ? `<span class="badge bg-secondary fs-6 px-3">${movie.genre}</span>` : ''}
+                                        ${movie.language ? `<span class="badge bg-secondary fs-6 px-3">${movie.language}</span>` : ''}
+                                        ${movie.duration ? `<span class="text-light"><i class="bi bi-clock text-muted me-1"></i>${movie.duration} min</span>` : ''}
+                                        ${movie.status ? `<span class="badge ${movie.status === 'NOW_SHOWING' ? 'bg-success' : movie.status === 'TRENDING' ? 'bg-danger' : 'bg-info'} fs-6">${movie.status.replace('_', ' ')}</span>` : ''}
                                     </div>
-                                    <p class="text-muted fs-5">${movie.description || 'No description available.'}</p>
+                                    <p class="text-light fs-6 mb-4" style="line-height:1.7;">${movie.description || 'No description available.'}</p>
                                     <div class="row g-3 mb-4">
-                                        ${movie.releaseDate ? `<div class="col-auto"><small class="text-muted">Release Date</small><br><span class="text-white">${movie.releaseDate}</span></div>` : ''}
+                                        ${movie.releaseDate ? `
+                                        <div class="col-auto">
+                                            <div class="rounded p-3" style="background:#181818;border:1px solid #2e2e2e;">
+                                                <small class="text-muted d-block mb-1">Release Date</small>
+                                                <span class="text-white fw-semibold">${movie.releaseDate}</span>
+                                            </div>
+                                        </div>` : ''}
                                     </div>
                                     ${movie.status !== 'COMING_SOON' ? `
-                                        <button class="btn btn-danger btn-lg px-5" onclick="document.getElementById('showsSection').style.display='block'; document.getElementById('showsSection').scrollIntoView({behavior:'smooth'})">
+                                        <button class="btn btn-danger btn-lg px-5 fw-semibold" onclick="showBookingSection()">
                                             <i class="bi bi-ticket-fill me-2"></i>Book Tickets
                                         </button>` : `
                                         <span class="badge bg-info fs-5 px-4 py-2">Coming Soon</span>`}
@@ -96,56 +114,69 @@
                     </div>`;
 
                 document.title = `${movie.title} - CineBook`;
+                document.getElementById('showsSection').style.removeProperty('display');
             } catch (err) {
-                document.getElementById('movieDetailContainer').innerHTML = '<div class="container py-5 text-center text-danger">Failed to load movie details</div>';
+                document.getElementById('movieDetailContainer').innerHTML = '<div class="container py-5 text-center text-danger"><i class="bi bi-exclamation-triangle fs-1 d-block mb-3"></i>Failed to load movie details</div>';
             }
+        }
+
+        function showBookingSection() {
+            const section = document.getElementById('showsSection');
+            section.style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+            const dateVal = document.getElementById('showDate').value;
+            if (dateVal) loadShows(dateVal);
         }
 
         async function loadShows(date) {
             const container = document.getElementById('showsContainer');
-            container.innerHTML = '<div class="text-center"><div class="spinner-border text-danger"></div></div>';
+            container.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-danger"></div></div>';
 
             try {
                 const res = await fetch(`/api/shows/movie/${movieId}${date ? '?date=' + date : ''}`);
                 const shows = await res.json();
 
                 if (shows.length === 0) {
-                    container.innerHTML = '<p class="text-muted">No shows available for this date.</p>';
+                    container.innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="bi bi-calendar-x text-muted fs-1 d-block mb-3"></i>
+                            <p class="text-muted">No shows available for this date.</p>
+                        </div>`;
                     return;
                 }
 
                 container.innerHTML = shows.map(show => `
-                    <div class="card bg-dark border-secondary mb-3">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col-md-4">
-                                    <h6 class="text-white mb-1">${show.theaterName}</h6>
-                                    <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>${show.theaterCity}</small>
-                                    <br><small class="text-muted">${show.screenName}</small>
-                                </div>
-                                <div class="col-md-3">
-                                    <span class="text-white fs-5">${show.startTime}</span>
-                                    ${show.endTime ? `<br><small class="text-muted">to ${show.endTime}</small>` : ''}
-                                </div>
-                                <div class="col-md-2">
-                                    <span class="text-success">${show.availableSeats} seats</span>
-                                    <br><small class="text-muted">available</small>
-                                </div>
-                                <div class="col-md-2">
-                                    <span class="text-white fw-bold">₹${show.ticketPrice}</span>
-                                </div>
-                                <div class="col-md-1">
-                                    <button class="btn btn-danger btn-sm"
-                                        onclick="bookShow(${show.id})"
-                                        ${show.availableSeats === 0 ? 'disabled' : ''}>
-                                        ${show.availableSeats === 0 ? 'Sold Out' : 'Book'}
-                                    </button>
-                                </div>
+                    <div class="rounded mb-3 p-3" style="background:#181818;border:1px solid #2e2e2e;transition:border-color 0.2s;"
+                         onmouseover="this.style.borderColor='#dc3545'" onmouseout="this.style.borderColor='#2e2e2e'">
+                        <div class="row align-items-center">
+                            <div class="col-md-4">
+                                <h6 class="text-white fw-bold mb-1">${show.theaterName}</h6>
+                                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>${show.theaterCity}</small>
+                                <br><small class="text-light">${show.screenName}</small>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-white fs-5 fw-bold">${show.startTime}</div>
+                                ${show.endTime ? `<small class="text-muted">ends ${show.endTime}</small>` : ''}
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-success fw-semibold">${show.availableSeats} seats</div>
+                                <small class="text-muted">available</small>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="text-white fw-bold">₹${show.ticketPrice}</div>
+                                <small class="text-muted">per seat</small>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <button class="btn btn-danger btn-sm fw-semibold"
+                                    onclick="bookShow(${show.id})"
+                                    ${show.availableSeats === 0 ? 'disabled' : ''}>
+                                    ${show.availableSeats === 0 ? 'Sold Out' : 'Book'}
+                                </button>
                             </div>
                         </div>
                     </div>`).join('');
             } catch (err) {
-                container.innerHTML = '<p class="text-danger">Failed to load shows</p>';
+                container.innerHTML = '<p class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Failed to load shows</p>';
             }
         }
 
@@ -163,12 +194,6 @@
         document.getElementById('showDate').addEventListener('change', (e) => loadShows(e.target.value));
 
         loadMovieDetail();
-        document.getElementById('showsSection').addEventListener('animationend', () => loadShows(today));
-
-        document.querySelector('[onclick*="showsSection"]') && (function(){
-            const btn = document.querySelector('[onclick*="showsSection"]');
-            if(btn) { const orig = btn.getAttribute('onclick'); btn.setAttribute('onclick', orig + '; loadShows(document.getElementById("showDate").value)'); }
-        })();
     </script>
 </body>
 </html>

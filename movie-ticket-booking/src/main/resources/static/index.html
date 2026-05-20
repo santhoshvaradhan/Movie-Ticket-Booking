@@ -10,7 +10,7 @@
 </head>
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top shadow">
         <div class="container">
             <a class="navbar-brand fw-bold fs-4" href="/index.html">
                 <i class="bi bi-camera-reels-fill text-danger me-2"></i>CineBook
@@ -29,7 +29,7 @@
                     <a href="/pages/register.html" class="btn btn-danger btn-sm">Register</a>
                 </div>
                 <div class="d-flex align-items-center gap-2 d-none" id="userMenu">
-                    <span class="text-light" id="userName"></span>
+                    <span class="text-light fw-500" id="userName"></span>
                     <a href="/pages/dashboard.html" class="btn btn-outline-light btn-sm">Dashboard</a>
                     <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
                 </div>
@@ -41,7 +41,7 @@
     <section class="hero-section d-flex align-items-center">
         <div class="container text-center text-white">
             <h1 class="display-3 fw-bold mb-3">Book Your<span class="text-danger"> Movie</span> Experience</h1>
-            <p class="lead mb-4">Discover latest movies, book tickets, and enjoy the best cinema experience</p>
+            <p class="lead mb-4 text-light" style="opacity:0.85;">Discover latest movies, book tickets, and enjoy the best cinema experience</p>
             <div class="row justify-content-center">
                 <div class="col-md-6">
                     <div class="input-group input-group-lg">
@@ -58,9 +58,9 @@
     <!-- Trending Movies -->
     <section class="py-5 bg-dark">
         <div class="container">
-            <h2 class="text-white mb-4"><i class="bi bi-fire text-danger"></i> Trending Movies</h2>
+            <h2 class="text-white mb-4"><i class="bi bi-fire text-danger me-2"></i>Trending Movies</h2>
             <div class="row g-4" id="trendingMovies">
-                <div class="col-12 text-center">
+                <div class="col-12 text-center py-4">
                     <div class="spinner-border text-danger" role="status"></div>
                 </div>
             </div>
@@ -70,9 +70,9 @@
     <!-- Now Showing -->
     <section class="py-5 bg-black">
         <div class="container">
-            <h2 class="text-white mb-4"><i class="bi bi-play-circle text-danger"></i> Now Showing</h2>
+            <h2 class="text-white mb-4"><i class="bi bi-play-circle text-danger me-2"></i>Now Showing</h2>
             <div class="row g-4" id="nowShowingMovies">
-                <div class="col-12 text-center">
+                <div class="col-12 text-center py-4">
                     <div class="spinner-border text-danger" role="status"></div>
                 </div>
             </div>
@@ -89,23 +89,23 @@
             <div class="row g-4 text-center">
                 <div class="col-md-4">
                     <div class="feature-card p-4 rounded">
-                        <i class="bi bi-ticket-perforated-fill text-danger fs-1 mb-3"></i>
-                        <h5 class="text-white">Easy Booking</h5>
-                        <p class="text-muted">Book tickets in minutes with our simple and intuitive interface</p>
+                        <i class="bi bi-ticket-perforated-fill text-danger fs-1 mb-3 d-block"></i>
+                        <h5 class="text-white mb-2">Easy Booking</h5>
+                        <p class="mb-0">Book tickets in minutes with our simple and intuitive interface</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="feature-card p-4 rounded">
-                        <i class="bi bi-shield-check-fill text-danger fs-1 mb-3"></i>
-                        <h5 class="text-white">Secure Payment</h5>
-                        <p class="text-muted">Your transactions are secured with industry-standard encryption</p>
+                        <i class="bi bi-shield-check-fill text-danger fs-1 mb-3 d-block"></i>
+                        <h5 class="text-white mb-2">Secure Payment</h5>
+                        <p class="mb-0">Your transactions are secured with industry-standard encryption</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="feature-card p-4 rounded">
-                        <i class="bi bi-envelope-fill text-danger fs-1 mb-3"></i>
-                        <h5 class="text-white">Instant Confirmation</h5>
-                        <p class="text-muted">Get instant email confirmation with your ticket details</p>
+                        <i class="bi bi-envelope-fill text-danger fs-1 mb-3 d-block"></i>
+                        <h5 class="text-white mb-2">Instant Confirmation</h5>
+                        <p class="mb-0">Get instant email confirmation with your ticket details</p>
                     </div>
                 </div>
             </div>
@@ -119,12 +119,12 @@
                 <strong class="me-auto">CineBook</strong>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
             </div>
-            <div class="toast-body bg-dark text-white" id="toastMessage"></div>
+            <div class="toast-body" id="toastMessage"></div>
         </div>
     </div>
 
     <!-- Footer -->
-    <footer class="bg-black text-muted py-4 mt-auto">
+    <footer class="py-4 mt-auto">
         <div class="container text-center">
             <p>&copy; 2024 CineBook. All rights reserved.</p>
         </div>
