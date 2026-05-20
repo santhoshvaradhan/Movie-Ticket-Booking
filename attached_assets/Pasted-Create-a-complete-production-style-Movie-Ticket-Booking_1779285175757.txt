@@ -1,0 +1,302 @@
+Create a complete production-style Movie Ticket Booking System using Java Spring Boot REST API architecture.
+
+Tech Stack:
+Backend:
+- Java 21
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- Spring Security
+- JWT Authentication
+- SQL Server
+- Maven
+- Lombok
+- Hibernate
+- JUnit 5
+- Mockito
+- Swagger/OpenAPI
+- Java Mail Sender (SMTP)
+
+Frontend:
+- HTML5
+- CSS3
+- Bootstrap 5
+- JavaScript
+- Fetch API
+
+Project Architecture:
+- REST API architecture
+- Layered architecture
+- DTO pattern
+- Repository pattern
+- Global exception handling
+- Validation
+- Clean package structure
+
+Modules:
+1. Authentication & Authorization
+2. Movie Management
+3. Theater Management
+4. Show Management
+5. Seat Booking
+6. Booking & Payment
+7. Email Notification System
+8. Admin Dashboard
+9. User Dashboard
+
+Roles:
+- ROLE_ADMIN
+- ROLE_USER
+
+Authentication:
+- Register API
+- Login API
+- JWT token generation
+- JWT validation filter
+- Stateless authentication
+- BCrypt password encryption
+- Role-based authorization
+- Protected admin APIs
+- Protected user APIs
+- Frontend logout by removing token from localStorage
+
+Database:
+Use Microsoft SQL Server.
+
+SQL Server Details:
+Server Name:
+LAPTOP-IHF4ITV1\MSSQLSERVER01
+
+Use:
+- SQL Server JDBC Driver
+- Hibernate dialect for SQL Server
+- Auto database creation
+
+Database Name:
+MovieTicketBookingDB
+
+application.properties configuration:
+
+spring.datasource.url=jdbc:sqlserver://LAPTOP-IHF4ITV1\\MSSQLSERVER01;databaseName=MovieTicketBookingDB;encrypt=true;trustServerCertificate=true
+spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+spring.jpa.database-platform=org.hibernate.dialect.SQLServerDialect
+spring.jpa.hibernate.ddl-auto=update
+
+SMTP Email Notification:
+Use Gmail SMTP for sending notifications.
+
+SMTP Configuration:
+Email:
+kavithasakthivel5420@gmail.com
+
+App Password:
+mmasoagfltymwska
+
+SMTP Requirements:
+- Send welcome email after registration
+- Send booking confirmation email
+- Send ticket details email
+- Send booking cancellation email
+- Send payment success email
+
+Use:
+- Spring Boot Starter Mail
+- JavaMailSender
+
+Configure SMTP in application.properties:
+- smtp.gmail.com
+- Port 587
+- TLS enabled
+
+Movie Module:
+Fields:
+- id
+- title
+- description
+- genre
+- language
+- duration
+- releaseDate
+- rating
+- posterUrl
+- trailerUrl
+- status
+
+Features:
+- Add movie
+- Update movie
+- Delete movie
+- Search movies
+- Filter movies
+- Pagination & sorting
+- Trending movies
+
+Theater Module:
+Fields:
+- theaterName
+- city
+- address
+- totalScreens
+- facilities
+
+Show Module:
+Fields:
+- movie
+- theater
+- screen
+- showDate
+- startTime
+- endTime
+- ticketPrice
+
+Seat Booking Features:
+- Dynamic seat generation
+- Seat categories:
+  - Silver
+  - Gold
+  - Platinum
+- Seat availability checking
+- Prevent double booking
+- Seat locking logic
+- Booking summary
+
+Booking Features:
+- Book ticket
+- Cancel booking
+- Booking history
+- Ticket details
+- Booking ID generation
+- QR code placeholder UI
+
+Payment Module:
+- Simulated payment gateway
+- Payment success/failure
+- Transaction ID generation
+- Payment history
+
+Frontend Pages:
+Public:
+- Home page
+- Movies page
+- Movie details
+- Login
+- Register
+
+User:
+- User dashboard
+- Booking history
+- Seat booking page
+- Payment page
+- Profile page
+
+Admin:
+- Admin dashboard
+- Manage movies
+- Manage theaters
+- Manage shows
+- Manage bookings
+- Manage users
+
+Frontend Requirements:
+- Responsive Bootstrap UI
+- Dark theme
+- Hero section
+- Movie cards
+- Seat selection UI
+- Toast notifications
+- Loading spinner
+- Form validation
+
+Seed Initial Data Automatically:
+Use CommandLineRunner or DataLoader.
+
+Seed:
+Admin:
+- email: admin@gmail.com
+- password: Admin@123
+
+Users:
+- 5 sample users
+
+Movies:
+- 10 sample movies
+
+Theaters:
+- 5 sample theaters
+
+Shows:
+- Multiple show timings
+
+Bookings:
+- Sample booking data
+
+Security Requirements:
+- JWT authentication filter
+- Stateless session
+- Custom unauthorized response
+- Role-based access
+- Secure APIs
+- CORS configuration
+
+Testing:
+Use:
+- JUnit 5
+- Mockito
+
+Create tests for:
+- Authentication
+- Movie CRUD
+- Booking flow
+- JWT validation
+- Services
+- Controllers
+
+Swagger:
+Enable Swagger/OpenAPI documentation.
+
+Required API Endpoints:
+
+Authentication:
+- POST /api/auth/register
+- POST /api/auth/login
+
+Movies:
+- GET /api/movies
+- GET /api/movies/{id}
+- POST /api/movies
+- PUT /api/movies/{id}
+- DELETE /api/movies/{id}
+
+Bookings:
+- POST /api/bookings
+- GET /api/bookings/my-bookings
+- DELETE /api/bookings/{id}
+
+Admin:
+- GET /api/admin/dashboard
+- GET /api/admin/users
+
+Generate:
+- Complete folder structure
+- pom.xml
+- application.properties
+- SQL Server configuration
+- SMTP configuration
+- JWT implementation
+- Spring Security configuration
+- Entities
+- DTOs
+- Controllers
+- Services
+- Repositories
+- Exception handling
+- HTML pages
+- CSS files
+- JavaScript files
+- Bootstrap integration
+- Seed data logic
+- Swagger configuration
+- JUnit 5 test cases
+
+Final Goal:
+Generate a complete runnable enterprise-style Movie Ticket Booking Application with Spring Boot REST APIs, JWT Security, SQL Server integration, SMTP email notifications, seeded data, responsive frontend, and JUnit 5 testing.

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Tickets - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark fixed-top shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/index.html"><i class="bi bi-camera-reels-fill text-danger me-2"></i>CineBook</a>
+            <div class="d-flex align-items-center gap-2" id="userMenu">
+                <span class="text-light" id="userName"></span>
+                <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top: 80px;">
+        <div class="container py-4">
+            <div id="showInfo" class="mb-4"></div>
+
+            <!-- Seat Legend -->
+            <div class="d-flex gap-3 mb-4 flex-wrap">
+                <div class="d-flex align-items-center gap-2"><div style="width:24px;height:24px;background:#9ca3af;border-radius:4px;"></div><small class="text-muted">Silver</small></div>
+                <div class="d-flex align-items-center gap-2"><div style="width:24px;height:24px;background:#f59e0b;border-radius:4px;"></div><small class="text-muted">Gold</small></div>
+                <div class="d-flex align-items-center gap-2"><div style="width:24px;height:24px;background:#a855f7;border-radius:4px;"></div><small class="text-muted">Platinum</small></div>
+                <div class="d-flex align-items-center gap-2"><div style="width:24px;height:24px;background:#22c55e;border-radius:4px;"></div><small class="text-muted">Selected</small></div>
+                <div class="d-flex align-items-center gap-2"><div style="width:24px;height:24px;background:#374151;border-radius:4px;"></div><small class="text-muted">Booked</small></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <!-- Screen -->
+                    <div class="text-center mb-4">
+                        <div class="screen"></div>
+                        <small class="text-muted">SCREEN</small>
+                    </div>
+
+                    <!-- Seats -->
+                    <div id="seatsContainer" class="text-center">
+                        <div class="spinner-border text-danger"></div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="booking-summary sticky-top" style="top: 90px;">
+                        <h5 class="text-white mb-3"><i class="bi bi-receipt text-danger me-2"></i>Booking Summary</h5>
+                        <div id="summaryContent">
+                            <p class="text-muted">Select seats to see summary</p>
+                        </div>
+                        <hr class="border-secondary">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Payment Method</label>
+                            <select class="form-select" id="paymentMethod">
+                                <option value="CREDIT_CARD">Credit Card</option>
+                                <option value="DEBIT_CARD">Debit Card</option>
+                                <option value="UPI">UPI</option>
+                                <option value="NET_BANKING">Net Banking</option>
+                                <option value="WALLET">Wallet</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-danger w-100 py-2" id="bookBtn" disabled onclick="confirmBooking()">
+                            <i class="bi bi-lock-fill me-2"></i>Confirm Booking
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="toast" class="toast"><div class="toast-header bg-danger text-white"><strong class="me-auto">CineBook</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button></div><div class="toast-body bg-dark text-white" id="toastMessage"></div></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        if (!isLoggedIn()) window.location.href = '/pages/login.html';
+
+        const params = new URLSearchParams(window.location.search);
+        const showId = params.get('showId');
+        if (!showId) window.location.href = '/pages/movies.html';
+
+        let selectedSeats = [];
+        let allSeats = [];
+        let showData = null;
+
+        const user = getUser();
+        if (user) document.getElementById('userName').textContent = user.name;
+
+        async function loadShowAndSeats() {
+            try {
+                const [showRes, seatsRes] = await Promise.all([
+                    apiRequest(`/shows/${showId}`),
+                    apiRequest(`/seats/show/${showId}`)
+                ]);
+
+                showData = await showRes.json();
+                allSeats = await seatsRes.json();
+
+                renderShowInfo();
+                renderSeats();
+            } catch (err) {
+                document.getElementById('seatsContainer').innerHTML = '<p class="text-danger">Failed to load seats</p>';
+            }
+        }
+
+        function renderShowInfo() {
+            document.getElementById('showInfo').innerHTML = `
+                <div class="card bg-dark border-secondary">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h4 class="text-white">${showData.movieTitle}</h4>
+                                <p class="text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>${showData.theaterName}, ${showData.theaterCity} · ${showData.screenName}</p>
+                                <p class="text-muted mb-0"><i class="bi bi-calendar me-1"></i>${showData.showDate} · <i class="bi bi-clock me-1"></i>${showData.startTime}</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <span class="text-white fs-4">₹${showData.ticketPrice}</span><br>
+                                <small class="text-muted">base price</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderSeats() {
+            const silverSeats = allSeats.filter(s => s.category === 'SILVER');
+            const goldSeats = allSeats.filter(s => s.category === 'GOLD');
+            const platinumSeats = allSeats.filter(s => s.category === 'PLATINUM');
+
+            let html = '';
+            if (platinumSeats.length) html += renderSeatRow('PLATINUM', platinumSeats, '#a855f7');
+            if (goldSeats.length) html += renderSeatRow('GOLD', goldSeats, '#f59e0b');
+            if (silverSeats.length) html += renderSeatRow('SILVER', silverSeats, '#9ca3af');
+
+            document.getElementById('seatsContainer').innerHTML = html;
+        }
+
+        function renderSeatRow(category, seats, color) {
+            const chunkSize = 10;
+            let html = `<div class="mb-4"><h6 class="text-white mb-2">${category}</h6>`;
+            for (let i = 0; i < seats.length; i += chunkSize) {
+                html += '<div class="d-flex gap-1 justify-content-center mb-1">';
+                seats.slice(i, i + chunkSize).forEach(seat => {
+                    const isBooked = seat.status === 'BOOKED';
+                    const isLocked = seat.status === 'LOCKED';
+                    const isSelected = selectedSeats.includes(seat.id);
+                    const cls = isBooked ? 'booked' : isLocked ? 'locked' : isSelected ? 'selected' : category.toLowerCase();
+                    html += `<button class="seat ${cls}" title="${seat.seatNumber} - ₹${seat.price}"
+                        ${isBooked || isLocked ? 'disabled' : ''}
+                        onclick="toggleSeat(${seat.id}, ${seat.price})">${seat.seatNumber}</button>`;
+                });
+                html += '</div>';
+            }
+            return html + '</div>';
+        }
+
+        function toggleSeat(seatId, price) {
+            const idx = selectedSeats.indexOf(seatId);
+            if (idx > -1) selectedSeats.splice(idx, 1);
+            else selectedSeats.push(seatId);
+            renderSeats();
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const bookBtn = document.getElementById('bookBtn');
+            if (selectedSeats.length === 0) {
+                document.getElementById('summaryContent').innerHTML = '<p class="text-muted">Select seats to see summary</p>';
+                bookBtn.disabled = true;
+                return;
+            }
+
+            const selectedSeatData = allSeats.filter(s => selectedSeats.includes(s.id));
+            const total = selectedSeatData.reduce((sum, s) => sum + s.price, 0);
+
+            document.getElementById('summaryContent').innerHTML = `
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between text-muted">
+                        <span>Seats (${selectedSeats.length})</span>
+                        <span>${selectedSeatData.map(s => s.seatNumber).join(', ')}</span>
+                    </div>
+                </div>
+                ${selectedSeatData.map(s => `
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">${s.seatNumber} (${s.category})</span>
+                        <span class="text-white">₹${s.price}</span>
+                    </div>`).join('')}
+                <hr class="border-secondary">
+                <div class="d-flex justify-content-between">
+                    <span class="text-white fw-bold">Total</span>
+                    <span class="text-danger fw-bold fs-5">₹${total.toFixed(2)}</span>
+                </div>`;
+
+            bookBtn.disabled = false;
+        }
+
+        async function confirmBooking() {
+            if (selectedSeats.length === 0) return;
+            showSpinner();
+            try {
+                const res = await apiRequest('/bookings', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        showId: parseInt(showId),
+                        seatIds: selectedSeats,
+                        paymentMethod: document.getElementById('paymentMethod').value
+                    })
+                });
+                const data = await res.json();
+                hideSpinner();
+
+                if (res.ok) {
+                    showToast('Booking confirmed! Check your email for details.', 'success');
+                    setTimeout(() => window.location.href = '/pages/dashboard.html', 2000);
+                } else {
+                    showToast(data.message || 'Booking failed. Please try again.', 'error');
+                }
+            } catch (err) {
+                hideSpinner();
+                showToast('Booking failed. Please try again.', 'error');
+            }
+        }
+
+        loadShowAndSeats();
+    </script>
+</body>
+</html>
