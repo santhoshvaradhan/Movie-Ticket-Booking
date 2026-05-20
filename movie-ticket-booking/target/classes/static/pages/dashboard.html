@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/index.html"><i class="bi bi-camera-reels-fill text-danger me-2"></i>CineBook</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-light" id="userName"></span>
+                <a href="/pages/movies.html" class="btn btn-outline-light btn-sm">Browse Movies</a>
+                <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top: 80px;">
+        <div class="container py-5">
+            <div class="row mb-5">
+                <div class="col">
+                    <h2 class="text-white">My Dashboard</h2>
+                    <p class="text-muted" id="userEmail"></p>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="row g-4 mb-5" id="profileSection"></div>
+
+            <!-- Booking History -->
+            <h4 class="text-white mb-3"><i class="bi bi-ticket-fill text-danger me-2"></i>My Bookings</h4>
+            <div id="bookingsContainer">
+                <div class="text-center py-5"><div class="spinner-border text-danger"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="toast" class="toast"><div class="toast-header bg-danger text-white"><strong class="me-auto">CineBook</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button></div><div class="toast-body bg-dark text-white" id="toastMessage"></div></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        if (!isLoggedIn()) window.location.href = '/pages/login.html';
+        if (isAdmin()) window.location.href = '/pages/admin-dashboard.html';
+
+        const user = getUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userEmail').textContent = user.email;
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await apiRequest('/users/me');
+                const profile = await res.json();
+                document.getElementById('profileSection').innerHTML = `
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <i class="bi bi-person-circle text-danger fs-1 mb-2"></i>
+                            <h5 class="text-white">${profile.name}</h5>
+                            <p class="text-muted mb-1">${profile.email}</p>
+                            <p class="text-muted mb-1">${profile.phone || 'No phone set'}</p>
+                            <span class="badge bg-danger">${profile.role === 'ROLE_USER' ? 'Member' : 'Admin'}</span>
+                        </div>
+                    </div>`;
+            } catch (err) {}
+        }
+
+        async function loadBookings() {
+            try {
+                const res = await apiRequest('/bookings/my-bookings');
+                const bookings = await res.json();
+                const container = document.getElementById('bookingsContainer');
+
+                if (!bookings || bookings.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="bi bi-ticket text-danger fs-1 mb-3 d-block"></i>
+                            <h5 class="text-muted">No bookings yet</h5>
+                            <a href="/pages/movies.html" class="btn btn-danger mt-3">Browse Movies</a>
+                        </div>`;
+                    return;
+                }
+
+                container.innerHTML = bookings.map(b => `
+                    <div class="card bg-dark border-secondary mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-5">
+                                    <h6 class="text-white mb-1">${b.movieTitle}</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-building me-1"></i>${b.theaterName}, ${b.theaterCity}<br>
+                                        <i class="bi bi-calendar me-1"></i>${b.showDate} · <i class="bi bi-clock me-1"></i>${b.startTime}<br>
+                                        <i class="bi bi-ticket me-1"></i>Seats: ${(b.seatNumbers || []).join(', ')}
+                                    </small>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-muted small">Booking ID</div>
+                                    <code class="text-danger">${b.bookingId}</code>
+                                    ${b.payment ? `<br><small class="text-muted">TXN: ${b.payment.transactionId}</small>` : ''}
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <span class="text-white fw-bold">₹${b.totalAmount}</span>
+                                    <br>
+                                    <span class="badge ${b.status === 'CONFIRMED' ? 'bg-success' : b.status === 'CANCELLED' ? 'bg-danger' : 'bg-warning'}">${b.status}</span>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    ${b.status === 'CONFIRMED' ? `<button class="btn btn-outline-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            } catch (err) {
+                document.getElementById('bookingsContainer').innerHTML = '<p class="text-danger">Failed to load bookings</p>';
+            }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+            showSpinner();
+            try {
+                const res = await apiRequest(`/bookings/${id}`, { method: 'DELETE' });
+                hideSpinner();
+                if (res.ok) {
+                    showToast('Booking cancelled. Refund will be processed in 5-7 days.', 'success');
+                    setTimeout(loadBookings, 1000);
+                } else {
+                    const data = await res.json();
+                    showToast(data.message || 'Failed to cancel booking', 'error');
+                }
+            } catch (err) {
+                hideSpinner();
+                showToast('Error cancelling booking', 'error');
+            }
+        }
+
+        loadProfile();
+        loadBookings();
+    </script>
+</body>
+</html>

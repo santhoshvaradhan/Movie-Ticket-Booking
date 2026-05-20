@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/index.html"><i class="bi bi-camera-reels-fill text-danger me-2"></i>CineBook Admin</a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-danger">ADMIN</span>
+                <span class="text-light" id="userName"></span>
+                <button class="btn btn-outline-danger btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top: 80px;">
+        <div class="container-fluid py-4">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs nav-tabs-dark border-secondary mb-4" style="--bs-nav-tabs-border-color: #333">
+                <li class="nav-item"><a class="nav-link active text-white" href="#" onclick="showTab('dashboard', this)">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link text-muted" href="#" onclick="showTab('users', this)">Users</a></li>
+                <li class="nav-item"><a class="nav-link text-muted" href="#" onclick="showTab('movies', this)">Movies</a></li>
+                <li class="nav-item"><a class="nav-link text-muted" href="#" onclick="showTab('bookings', this)">Bookings</a></li>
+            </ul>
+
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard">
+                <div class="row g-4 mb-5" id="statsContainer">
+                    <div class="col-12 text-center"><div class="spinner-border text-danger"></div></div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="tab-users" style="display:none">
+                <h5 class="text-white mb-3">All Users</h5>
+                <div class="table-responsive" id="usersTable"></div>
+            </div>
+
+            <!-- Movies Tab -->
+            <div id="tab-movies" style="display:none">
+                <div class="d-flex justify-content-between mb-3">
+                    <h5 class="text-white">Manage Movies</h5>
+                    <a href="#" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#addMovieModal">
+                        <i class="bi bi-plus-lg me-1"></i>Add Movie
+                    </a>
+                </div>
+                <div class="table-responsive" id="moviesTable"></div>
+            </div>
+
+            <!-- Bookings Tab -->
+            <div id="tab-bookings" style="display:none">
+                <h5 class="text-white mb-3">All Bookings</h5>
+                <div class="table-responsive" id="bookingsTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Movie Modal -->
+    <div class="modal fade" id="addMovieModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white">Add New Movie</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMovieForm">
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label text-muted">Title *</label><input type="text" class="form-control" id="movieTitle" required></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Genre</label><input type="text" class="form-control" id="movieGenre"></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Language</label><input type="text" class="form-control" id="movieLanguage"></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Duration (min)</label><input type="number" class="form-control" id="movieDuration"></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Rating</label><input type="number" class="form-control" id="movieRating" step="0.1" min="0" max="10"></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Release Date</label><input type="date" class="form-control" id="movieReleaseDate"></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Poster URL</label><input type="url" class="form-control" id="moviePosterUrl"></div>
+                            <div class="col-md-6"><label class="form-label text-muted">Status</label>
+                                <select class="form-select" id="movieStatus">
+                                    <option value="NOW_SHOWING">Now Showing</option>
+                                    <option value="COMING_SOON">Coming Soon</option>
+                                    <option value="TRENDING">Trending</option>
+                                </select>
+                            </div>
+                            <div class="col-12"><label class="form-label text-muted">Description</label><textarea class="form-control" id="movieDescription" rows="3"></textarea></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="addMovie()">Add Movie</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="toast" class="toast"><div class="toast-header bg-danger text-white"><strong class="me-auto">CineBook</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button></div><div class="toast-body bg-dark text-white" id="toastMessage"></div></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        if (!isLoggedIn() || !isAdmin()) window.location.href = '/pages/login.html';
+
+        const user = getUser();
+        if (user) document.getElementById('userName').textContent = user.name;
+
+        function showTab(tabName, el) {
+            document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.nav-link').forEach(l => { l.classList.remove('active', 'text-white'); l.classList.add('text-muted'); });
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            el.classList.remove('text-muted'); el.classList.add('active', 'text-white');
+
+            if (tabName === 'dashboard') loadDashboard();
+            else if (tabName === 'users') loadUsers();
+            else if (tabName === 'movies') loadMoviesAdmin();
+            else if (tabName === 'bookings') loadBookingsAdmin();
+        }
+
+        async function loadDashboard() {
+            try {
+                const res = await apiRequest('/admin/dashboard');
+                const data = await res.json();
+                document.getElementById('statsContainer').innerHTML = `
+                    <div class="col-md-3"><div class="stat-card"><div class="stat-number">${data.totalUsers}</div><div class="text-muted">Total Users</div></div></div>
+                    <div class="col-md-3"><div class="stat-card"><div class="stat-number">${data.totalMovies}</div><div class="text-muted">Total Movies</div></div></div>
+                    <div class="col-md-3"><div class="stat-card"><div class="stat-number">${data.totalBookings}</div><div class="text-muted">Total Bookings</div></div></div>
+                    <div class="col-md-3"><div class="stat-card"><div class="stat-number" style="color:#22c55e">₹${data.totalRevenue?.toFixed(0) || 0}</div><div class="text-muted">Total Revenue</div></div></div>
+                    <div class="col-md-4"><div class="stat-card"><div class="stat-number" style="color:#22c55e">${data.confirmedBookings}</div><div class="text-muted">Confirmed Bookings</div></div></div>
+                    <div class="col-md-4"><div class="stat-card"><div class="stat-number">${data.cancelledBookings}</div><div class="text-muted">Cancelled Bookings</div></div></div>
+                    <div class="col-md-4"><div class="stat-card"><div class="stat-number">${data.totalTheaters}</div><div class="text-muted">Theaters</div></div></div>`;
+            } catch (err) { document.getElementById('statsContainer').innerHTML = '<div class="col-12 text-danger">Failed to load dashboard</div>'; }
+        }
+
+        async function loadUsers() {
+            try {
+                const res = await apiRequest('/admin/users');
+                const users = await res.json();
+                document.getElementById('usersTable').innerHTML = `
+                    <table class="table table-dark table-hover">
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+                        <tbody>${users.map(u => `
+                            <tr>
+                                <td>${u.id}</td>
+                                <td class="text-white">${u.name}</td>
+                                <td>${u.email}</td>
+                                <td>${u.phone || '-'}</td>
+                                <td><span class="badge ${u.role === 'ROLE_ADMIN' ? 'bg-danger' : 'bg-secondary'}">${u.role}</span></td>
+                                <td><span class="badge ${u.active ? 'bg-success' : 'bg-warning'}">${u.active ? 'Active' : 'Inactive'}</span></td>
+                                <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '-'}</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            } catch (err) { document.getElementById('usersTable').innerHTML = '<p class="text-danger">Failed to load users</p>'; }
+        }
+
+        async function loadMoviesAdmin() {
+            try {
+                const res = await fetch('/api/movies?size=50');
+                const data = await res.json();
+                const movies = data.content || [];
+                document.getElementById('moviesTable').innerHTML = `
+                    <table class="table table-dark table-hover">
+                        <thead><tr><th>ID</th><th>Title</th><th>Genre</th><th>Language</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>${movies.map(m => `
+                            <tr>
+                                <td>${m.id}</td>
+                                <td class="text-white">${m.title}</td>
+                                <td>${m.genre || '-'}</td>
+                                <td>${m.language || '-'}</td>
+                                <td>${m.rating ? `<span class="rating-badge">${m.rating}</span>` : '-'}</td>
+                                <td><span class="badge ${m.status === 'NOW_SHOWING' ? 'bg-success' : m.status === 'TRENDING' ? 'bg-danger' : 'bg-info'}">${m.status}</span></td>
+                                <td><button class="btn btn-outline-danger btn-sm" onclick="deleteMovie(${m.id})"><i class="bi bi-trash"></i></button></td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            } catch (err) { document.getElementById('moviesTable').innerHTML = '<p class="text-danger">Failed to load movies</p>'; }
+        }
+
+        async function loadBookingsAdmin() {
+            try {
+                const res = await apiRequest('/admin/bookings');
+                const bookings = await res.json();
+                document.getElementById('bookingsTable').innerHTML = `
+                    <table class="table table-dark table-hover">
+                        <thead><tr><th>Booking ID</th><th>User</th><th>Movie</th><th>Theater</th><th>Date</th><th>Seats</th><th>Amount</th><th>Status</th></tr></thead>
+                        <tbody>${bookings.map(b => `
+                            <tr>
+                                <td><code class="text-danger">${b.bookingId}</code></td>
+                                <td>${b.userName}</td>
+                                <td class="text-white">${b.movieTitle}</td>
+                                <td>${b.theaterName}</td>
+                                <td>${b.showDate}</td>
+                                <td>${(b.seatNumbers || []).join(', ')}</td>
+                                <td>₹${b.totalAmount}</td>
+                                <td><span class="badge ${b.status === 'CONFIRMED' ? 'bg-success' : b.status === 'CANCELLED' ? 'bg-danger' : 'bg-warning'}">${b.status}</span></td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            } catch (err) { document.getElementById('bookingsTable').innerHTML = '<p class="text-danger">Failed to load bookings</p>'; }
+        }
+
+        async function deleteMovie(id) {
+            if (!confirm('Delete this movie? This cannot be undone.')) return;
+            try {
+                const res = await apiRequest(`/movies/${id}`, { method: 'DELETE' });
+                if (res.ok) { showToast('Movie deleted', 'success'); loadMoviesAdmin(); }
+                else showToast('Failed to delete movie', 'error');
+            } catch (err) { showToast('Error deleting movie', 'error'); }
+        }
+
+        async function addMovie() {
+            const body = {
+                title: document.getElementById('movieTitle').value,
+                genre: document.getElementById('movieGenre').value,
+                language: document.getElementById('movieLanguage').value,
+                duration: parseInt(document.getElementById('movieDuration').value) || null,
+                rating: parseFloat(document.getElementById('movieRating').value) || null,
+                releaseDate: document.getElementById('movieReleaseDate').value || null,
+                posterUrl: document.getElementById('moviePosterUrl').value,
+                description: document.getElementById('movieDescription').value,
+                status: document.getElementById('movieStatus').value
+            };
+
+            try {
+                const res = await apiRequest('/movies', { method: 'POST', body: JSON.stringify(body) });
+                if (res.ok) {
+                    showToast('Movie added successfully!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('addMovieModal')).hide();
+                    document.getElementById('addMovieForm').reset();
+                    loadMoviesAdmin();
+                } else {
+                    const data = await res.json();
+                    showToast(data.message || 'Failed to add movie', 'error');
+                }
+            } catch (err) { showToast('Error adding movie', 'error'); }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
